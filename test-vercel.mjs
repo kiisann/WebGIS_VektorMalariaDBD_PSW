@@ -4,7 +4,9 @@ import { rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-delete process.env.TURSO_DATABASE_URL;
+for (const k of Object.keys(process.env)) {
+  if (k === 'TURSO_DATABASE_URL' || /^libsql:\/\//.test(process.env[k])) delete process.env[k];
+}
 rmSync(join(tmpdir(), 'atlas-vektor.db'), { force: true });
 
 const api = await import('./api/index.mjs');

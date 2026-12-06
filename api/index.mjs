@@ -1,5 +1,6 @@
 // Vercel Serverless Function: menangani semua permintaan /api/*.
-// Database: Turso (libSQL) melalui TURSO_DATABASE_URL & TURSO_AUTH_TOKEN.
+// Database: Turso (libSQL) melalui TURSO_DATABASE_URL & TURSO_AUTH_TOKEN
+// (atau <PREFIX>_URL & <PREFIX>_AUTH_TOKEN dari integrasi Vercel, mis. STORAGE_URL).
 // Tanpa variabel tersebut, dipakai file SQLite sementara di /tmp (data TIDAK permanen).
 import { readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -23,10 +24,24 @@ const serveAPI = createApi(
   readJson('qgis.json')
 );
 
-const client = createClient({
-  url: process.env.TURSO_DATABASE_URL || pathToFileURL(join(tmpdir(), 'atlas-vektor.db')).href,
-  authToken: process.env.TURSO_AUTH_TOKEN
-});
+// Integrasi Turso di Vercel dapat memakai prefix apa pun (mis. STORAGE_URL / STORAGE_AUTH_TOKEN),
+// jadi selain nama standar, cari variabel *_URL yang berisi alamat libsql://.
+function tursoConfig(env) {
+  if (env.TURSO_DATABASE_URL) {
+    return { url: env.TURSO_DATABASE_URL, authToken: env.TURSO_AUTH_TOKEN };
+  }
+  const urlKey = Object.keys(env).find(k => k.endsWith('_URL') && /^libsql:\/\//.test(env[k]));
+  if (!urlKey) return null;
+  const prefix = urlKey.slice(0, -'_URL'.length);
+  return {
+    url: env[urlKey],
+    authToken: env[prefix + '_AUTH_TOKEN'] ?? env[prefix + '_TOKEN'] ?? env.TURSO_AUTH_TOKEN
+  };
+}
+
+const client = createClient(
+  tursoConfig(process.env) ?? { url: pathToFileURL(join(tmpdir(), 'atlas-vektor.db')).href }
+);
 
 // Adapter dengan antarmuka yang sama seperti D1 / server.mjs (prepare, bind, first, all, run, batch).
 function prepare(sql, args = []) {
