@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#143f38">
+    <title>Atlas Vektor · Pesawaran</title>
+    <link rel="stylesheet" href="/vendor/leaflet.css">
+    <link rel="stylesheet" href="/style.css">
+  </head>
+  <body>
+    <header>
+      <div class="brand"><span class="mark" aria-hidden="true">◈</span> Atlas Vektor</div>
+      <nav aria-label="Navigasi utama">
+        <button data-view="summary">Dasbor</button>
+        <button class="active" data-view="explore">Eksplorasi</button>
+        <button data-view="compare">Bandingkan</button>
+        <button data-view="manage">Kelola Data</button>
+        <button data-view="method">Metode</button>
+      </nav>
+      <span class="region">Lampung <b>/</b> Pesawaran</span>
+    </header>
+
+    <img id="printImage" alt="Peta untuk dicetak">
+
+    <main>
+      <section id="summary" hidden>
+        <div class="intro">
+          <div>
+            <div class="eyebrow">KABUPATEN PESAWARAN</div>
+            <h1>Ringkasan kasus</h1>
+          </div>
+          <div class="filters">
+            <label>Wilayah<select id="summaryArea"></select></label>
+            <label>Periode<select id="summaryYear"></select></label>
+          </div>
+        </div>
+        <div id="totals" class="split"></div>
+        <div id="caseTrends" class="split"></div>
+        <p class="hint">Pilih batang untuk mengganti tahun. Skala tiap penyakit mengikuti nilai tertingginya. Tanda — berarti data belum lengkap. Uji menandai simulasi.</p>
+        <article class="panel">
+          <h2>Prioritas pengendalian</h2>
+          <p><span id="modelLabel"></span> Peringkat memakai skor tunggal. Rentang menunjukkan sensitivitas CTPS.</p>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Peringkat</th>
+                  <th>Kecamatan</th>
+                  <th>Skor</th>
+                  <th>Kelas</th>
+                </tr>
+              </thead>
+              <tbody id="ranking"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section id="explore">
+        <div class="intro">
+          <div>
+            <div class="eyebrow"><i></i> OBSERVATORIUM SPASIAL</div>
+            <h1>Atlas pengendalian vektor</h1>
+            <p>Pantau perubahan curah hujan dan telusuri prioritas pengendalian malaria dan DBD di Kabupaten Pesawaran.</p>
+          </div>
+          <div class="yearpill">Periode aktif <strong id="yearpill">—</strong></div>
+        </div>
+        <div class="tabs" id="maps" aria-label="Peta tematik"></div>
+        <div class="workspace">
+          <article class="mapcard">
+            <div class="cardtop">
+              <div>
+                <div class="eyebrow" id="mapcode"></div>
+                <h2 id="maptitle">Memuat peta…</h2>
+              </div>
+              <div class="actions">
+                <button class="quiet" id="fit">Pusatkan</button>
+                <button class="quiet" id="png">Unduh PNG</button>
+                <button class="quiet" id="pdf">Cetak / PDF</button>
+              </div>
+            </div>
+            <div id="pondtools" class="pondtools" hidden>
+              <strong>Digitasi mandiri · Teluk Pandan</strong>
+              <label><input type="checkbox" id="buffers"> Zona jarak habitat</label>
+              <button class="quiet" id="pondzoom">Lihat tambak</button>
+            </div>
+            <div id="caseTools" class="mapTools" hidden>
+              <label>
+                Penyakit
+                <select id="disease">
+                  <option value="malaria">Malaria</option>
+                  <option value="dbd">DBD</option>
+                  <option value="both">Gabungan</option>
+                </select>
+              </label>
+              <label>
+                Ukuran
+                <select id="measure">
+                  <option value="count">Jumlah kasus</option>
+                  <option value="rate">Per 10.000 penduduk</option>
+                </select>
+              </label>
+            </div>
+            <div id="decision" class="mapTools" role="status" hidden></div>
+            <div class="mapwrap">
+              <div id="map" aria-label="Peta interaktif Kabupaten Pesawaran"></div>
+              <div class="north" aria-label="Arah utara">N<br>▲</div>
+            </div>
+            <div class="legend" id="legend"></div>
+            <details>
+              <summary>Informasi kartografi</summary>
+              <p id="carto"></p>
+            </details>
+          </article>
+          <aside>
+            <article class="panel">
+              <div class="eyebrow">PROFIL WILAYAH</div>
+              <label for="district">Kecamatan</label>
+              <select id="district"></select>
+              <div id="profile"></div>
+              <div id="ctpsContext" hidden></div>
+              <details id="why" hidden>
+                <summary>Dasar skor dan kelengkapan data</summary>
+                <div id="reasons"></div>
+              </details>
+            </article>
+            <article class="panel trend">
+              <div class="eyebrow">TREN CURAH HUJAN</div>
+              <div id="chart"></div>
+              <small>Rata-rata wilayah · mm/tahun</small>
+            </article>
+          </aside>
+        </div>
+        <section class="timeline">
+          <div>
+            <div class="eyebrow">RENTANG WAKTU</div>
+            <h2 id="yeartext">Periode pengamatan</h2>
+          </div>
+          <button class="quiet" id="play" aria-pressed="false" disabled>Putar waktu</button>
+          <div class="rail">
+            <label class="sr" for="slider">Pilih tahun</label>
+            <input id="slider" type="range" min="0" step="1">
+            <div id="ticks"></div>
+          </div>
+        </section>
+      </section>
+
+      <section id="compare" hidden>
+        <div class="intro">
+          <div>
+            <div class="eyebrow">ANALISIS PERUBAHAN</div>
+            <h1>Bandingkan periode</h1>
+            <p>Lihat selisih curah hujan dan perubahan kelas prioritas di 11 kecamatan.</p>
+          </div>
+          <button class="quiet" id="downloadCompare" disabled>Unduh hasil CSV</button>
+        </div>
+        <article class="panel">
+          <div class="compare-controls">
+            <label>Tahun awal<select id="fromYear"></select></label>
+            <label>Tahun akhir<select id="toYear"></select></label>
+          </div>
+          <p id="compareSummary" role="status"></p>
+          <div class="compare-scroll">
+            <table id="compareTable"></table>
+          </div>
+        </article>
+      </section>
+
+      <section id="manage" hidden>
+        <div class="intro">
+          <div>
+            <div class="eyebrow"><i></i> BASIS DATA</div>
+            <h1>Kelola periode</h1>
+            <p>Perubahan tersimpan melalui API dan langsung digunakan oleh peta serta grafik.</p>
+          </div>
+          <div><button class="primary" id="add">+ Tambah periode</button></div>
+        </div>
+        <div class="panel" id="records"></div>
+      </section>
+
+      <section id="method" hidden>
+        <div class="intro">
+          <div>
+            <div class="eyebrow"><i></i> METODOLOGI</div>
+            <h1>Dasar pengambilan keputusan</h1>
+            <p>Bagaimana data lingkungan dan kesehatan diterjemahkan menjadi prioritas wilayah.</p>
+          </div>
+        </div>
+        <div class="methodgrid">
+          <article class="panel">
+            <h2>Masalah dan pengguna</h2>
+            <p>Dinas Kesehatan dan puskesmas perlu memilih kecamatan untuk verifikasi lapangan. Atlas menggabungkan paparan permukiman, kondisi lingkungan, dan laporan penyakit. Kelas tinggi menandai wilayah yang perlu ditelaah petugas sebelum menentukan intervensi.</p>
+            <h2>Arsip QGIS dan peta dinamis</h2>
+            <p>Batas kecamatan berasal dari kecamatan_analisis_final_v2.gpkg, UTM 48S, dikonversi ke WGS84 untuk Leaflet. P4 memakai luas permukiman dalam buffer 500 m (luas_papar_ha). Persentase zona P2 merupakan estimasi tersendiri dari geometri web termasuk 26 tambak digitasi.</p>
+            <p>Untuk 2021–2025, P4 membaca skor_2021 hingga skor_2025 dari arsip. Kelas 2025 mengikuti kelas_prioritas. Perubahan historis konsisten dengan hujan yang berubah dan indikator lain mengacu ke 2025. Dasbor kasus dan P6 mengikuti data masing-masing tahun.</p>
+            <p>Mengubah parameter periode mengaktifkan perhitungan ulang. Jika hanya hujan berubah dari arsip, indikator lain tetap mengacu ke 2025. Mengembalikan seluruh nilai awal mengaktifkan skor arsip kembali.</p>
+          </article>
+          <article class="panel">
+            <h2>Skor prioritas 0–100</h2>
+            <p>Min–Max = 100 × (nilai − minimum) / (maksimum − minimum). Nilai CTPS dibalik. Rentang hujan tetap 1.797,46–3.356,65 mm/tahun dari 55 data QGIS. Nilai di luar rentang dibatasi ke 0 atau 100. Parameter lainnya dibandingkan antar-11 kecamatan pada periode perhitungan. Nilai seragam memberi kontribusi nol.</p>
+            <div id="weights"></div>
+            <p>Rendah &lt;35 · Sedang 35–60 · Tinggi &gt;60.</p>
+            <h2>Dasar pemilihan indikator</h2>
+            <p>Bobot adalah keputusan desain IK-11 untuk penyaringan awal. Studi di bawah mendukung pemilihan variabel. Besaran bobot, jarak, dan ambang kelas merupakan asumsi proyek yang perlu evaluasi lokal.</p>
+            <details>
+              <summary>Alasan pembobotan dan sumber</summary>
+              <p><b>Kasus 25%.</b> Jumlah kedua penyakit dibagi populasi lalu dikalikan 10.000.  Perubahan kelas bisa terjadi saat kecamatan lain berubah. Lihat <a href="https://www.who.int/publications/i/item/who-wer10140-285-289" target="_blank" rel="noopener">surveilans dengue WHO</a>.</p>
+              <p><b>Habitat 30%.</b> Kedekatan permukiman dengan perairan mendukung pemilihan lokasi survei. <a href="https://doi.org/10.22146/bib.v16i1.20802" target="_blank" rel="noopener">Studi tambak telantar Hanura</a> membahas Anopheles. Relevansi tiap habitat untuk DBD perlu dikaji terpisah.</p>
+              <p><b>Hujan 20%.</b> Indikator iklim tahunan memberi variasi waktu. Skor meningkat mengikuti hujan sebagai penyederhanaan. Pola musiman dan jeda waktu memerlukan data lebih rinci. <a href="https://www.online-journal.unja.ac.id/jkmj/article/view/54949" target="_blank" rel="noopener">Studi iklim dan dengue di Jawa Barat</a>.</p>
+              <p><b>Kepadatan 15%.</b> Konsentrasi penduduk melengkapi gambaran paparan. <a href="https://ijphs.iaescore.com/index.php/IJPHS/article/view/24073/0" target="_blank" rel="noopener">Studi spasial kepadatan dan dengue di Balangan</a>.</p>
+              <p><b>CTPS 10%.</b> Indikator perilaku ini diberi bobot terkecil karena hubungan dengan pengendalian vektor bersifat tidak langsung. CTPS hanya satu aspek PHBS. <a href="https://opendata.lampungprov.go.id/dataset/sanitasi-total-berbasis-masyarakat-dan-rumah-sehat-kabupatenkota-seprovinsi-lampung-tahun-2022" target="_blank" rel="noopener">Definisi data STBM Lampung</a>.</p>
+            </details>
+            <h2>Sensitivitas CTPS</h2>
+            <p>Jika hanya CTPS kecamatan yang kosong, P4 menguji tiga kemungkinan kontribusi (0, 5 dan 10 poin). Kelas yang sama di semua skenario ditandai stabil. Warna ungu menunjukkan kelas dapat berubah. Garis putus-putus menandai kecamatan yang diuji. Skor tunggal dan peringkat memerlukan data lengkap. Angka CTPS kabupaten hanya menjadi konteks.</p>
+            <h2>Status data</h2>
+            <p>Data kasus awal dan CTPS 2024–2025 berasal dari CSV kelompok. DBD 2021 merujuk Tabel 1 penelitian Unila yang mengutip Dinkes; jumlah baris 221, sedangkan narasinya menyebut 217. Rekap kelompok mencakup DBD dan malaria pada seluruh 11 kecamatan untuk 2022–2025. Penyusun mengonversi strip pada 2022–2023 menjadi nol; makna strip asli masih perlu diperiksa. Penduduk 2021–2024 memakai seri publikasi berbeda. Kepadatan 2021–2022 dihitung dari jumlah penduduk dan luas kecamatan di CSV kelompok; penduduk 2023 dikonversi dari angka ribu jiwa yang dibulatkan. Teluk Pandan mencatat 32.904 kasus malaria tahun 2025 sesuai konfirmasi kelompok atas data BPS. CTPS merupakan indikator cuci tangan, digunakan sebagai proksi dengan keterbatasan cakupan terhadap PHBS. Skor P4 bersifat indikatif. Data simulasi ditandai pada periode dan legenda.</p>
+          </article>
+        </div>
+      </section>
+
+      <div id="status" role="status" aria-live="polite"></div>
+    </main>
+
+    <dialog id="editor">
+      <form id="form">
+        <div class="cardtop">
+          <h2 id="formtitle">Tambah periode</h2>
+          <button type="button" class="quiet" id="close">Tutup</button>
+        </div>
+        <div class="fields">
+          <label>Tahun<input id="inputyear" type="number" required min="1900" max="2200"></label>
+          <label>Sumber data<input id="source" maxlength="250" required></label>
+          <label>
+            Status
+            <select id="kind">
+              <option value="observasi">Observasi</option>
+              <option value="simulasi">Simulasi</option>
+            </select>
+          </label>
+        </div>
+        <div class="formtools">
+          <button type="button" class="quiet" id="example">Isi contoh simulasi</button>
+          <button type="button" class="quiet" id="template">Unduh templat CSV</button>
+          <label class="upload">Impor CSV<input type="file" id="csv" accept=".csv,text/csv"></label>
+        </div>
+        <p class="hint">Isi angka per kecamatan. Paparan dalam hektare. Gunakan templat baru. Jika hanya hujan dan paparan diisi, P4 memakai acuan 2025 untuk indikator lain. Perubahan angka pada periode arsip memicu hitung ulang.</p>
+        <div class="scroll">
+          <table id="inputs"></table>
+        </div>
+        <p id="formerror" role="alert"></p>
+        <button class="primary">Simpan periode</button>
+      </form>
+    </dialog>
+
+    <script src="/vendor/leaflet.min.js"></script>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

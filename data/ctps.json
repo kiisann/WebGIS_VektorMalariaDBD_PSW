@@ -1,0 +1,34 @@
+{
+  "wilayah": "Kabupaten Pesawaran",
+  "tingkat": "kabupaten",
+  "indikator": "STBM Pilar 2 - CTPS",
+  "satuan": "persen KK",
+  "untuk_skor_kecamatan": false,
+  "data": [
+    {
+      "tahun": 2021,
+      "kk_ctps": null,
+      "jumlah_kk": null,
+      "persen": null,
+      "catatan": "Belum ditemukan angka CTPS yang terverifikasi. PHBS 81,77% memiliki periode ambigu dan indikator berbeda.",
+      "sumber": "https://bappeda.lampungprov.go.id/berkas/PERUBAHANRPJMDPerda.pdf"
+    },
+    {
+      "tahun": 2022,
+      "kk_ctps": 60920,
+      "jumlah_kk": 126171,
+      "sumber": "https://opendata.lampungprov.go.id/index.php/dataset/sanitasi-total-berbasis-masyarakat-dan-rumah-sehat-kabupatenkota-seprovinsi-lampung-tahun-2022",
+      "tabel": "STBM dan Rumah Sehat Lampung, baris 9",
+      "persen": 48.28
+    },
+    {
+      "tahun": 2023,
+      "kk_ctps": 79117,
+      "jumlah_kk": 129443,
+      "sumber": "https://dinkes.lampungprov.go.id/download/profil-kesehatan-tahun-2023/",
+      "tabel": "Profil Kesehatan Lampung 2023, Tabel 81, baris 9",
+      "salinan": "https://id.scribd.com/document/841176104/PROFIL-Kesehatan-Lampung-2023",
+      "persen": 61.12
+    }
+  ]
+}

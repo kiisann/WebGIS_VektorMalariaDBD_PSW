@@ -1,0 +1,263 @@
+[
+  {
+    "year": 2021,
+    "source": "RKPD Pesawaran 2026 / Rencana SPAM (penduduk); kepadatan dihitung dengan luas CSV kelompok; DBD: Dinkes melalui Unila, Tabel 1.",
+    "rows": [
+      {
+        "id": "18.09.01",
+        "population": 108320,
+        "density": 739.34,
+        "dbd": 107
+      },
+      {
+        "id": "18.09.02",
+        "population": 72270,
+        "density": 481.64,
+        "dbd": 39
+      },
+      {
+        "id": "18.09.03",
+        "population": 58110,
+        "density": 409.51,
+        "dbd": 10
+      },
+      {
+        "id": "18.09.04",
+        "population": 37730,
+        "density": 294.74,
+        "dbd": 11
+      },
+      {
+        "id": "18.09.05",
+        "population": 29460,
+        "density": 170.51,
+        "dbd": 7
+      },
+      {
+        "id": "18.09.06",
+        "population": 15640,
+        "density": 165.21,
+        "dbd": 0
+      },
+      {
+        "id": "18.09.07",
+        "population": 38360,
+        "density": 435.71,
+        "dbd": 17
+      },
+      {
+        "id": "18.09.08",
+        "population": 15500,
+        "density": 197.83,
+        "dbd": 6
+      },
+      {
+        "id": "18.09.09",
+        "population": 31160,
+        "density": 500.88,
+        "dbd": 8
+      },
+      {
+        "id": "18.09.10",
+        "population": 39560,
+        "density": 333.08,
+        "dbd": 10
+      },
+      {
+        "id": "18.09.11",
+        "population": 35600,
+        "density": 367.31,
+        "dbd": 6
+      }
+    ]
+  },
+  {
+    "year": 2022,
+    "source": "Jumlah penduduk BPS melalui Unila Tabel 13; kepadatan dihitung dengan luas CSV kelompok; malaria tiga kecamatan: Poltekkes TJK, Bab I.",
+    "rows": [
+      {
+        "id": "18.09.01",
+        "population": 109549,
+        "density": 747.72
+      },
+      {
+        "id": "18.09.02",
+        "population": 73084,
+        "density": 487.06
+      },
+      {
+        "id": "18.09.03",
+        "population": 58771,
+        "density": 414.17
+      },
+      {
+        "id": "18.09.04",
+        "population": 38154,
+        "density": 298.05
+      },
+      {
+        "id": "18.09.05",
+        "population": 29795,
+        "density": 172.44,
+        "malaria": 75
+      },
+      {
+        "id": "18.09.06",
+        "population": 15813,
+        "density": 167.03
+      },
+      {
+        "id": "18.09.07",
+        "population": 38789,
+        "density": 440.58
+      },
+      {
+        "id": "18.09.08",
+        "population": 15672,
+        "density": 200.03,
+        "malaria": 84
+      },
+      {
+        "id": "18.09.09",
+        "population": 31515,
+        "density": 506.59
+      },
+      {
+        "id": "18.09.10",
+        "population": 40006,
+        "density": 336.84,
+        "malaria": 205
+      },
+      {
+        "id": "18.09.11",
+        "population": 36005,
+        "density": 371.49
+      }
+    ]
+  },
+  {
+    "year": 2023,
+    "source": "Statistik Daerah Kabupaten Pesawaran 2024, Tabel 3.2 (penduduk dibulatkan ke 10 jiwa dan kepadatan); malaria tiga kecamatan: Poltekkes TJK, Bab I.",
+    "rows": [
+      {
+        "id": "18.09.01",
+        "population": 112560,
+        "density": 768.25
+      },
+      {
+        "id": "18.09.02",
+        "population": 73670,
+        "density": 490.95
+      },
+      {
+        "id": "18.09.03",
+        "population": 59040,
+        "density": 416.08
+      },
+      {
+        "id": "18.09.04",
+        "population": 39280,
+        "density": 306.9
+      },
+      {
+        "id": "18.09.05",
+        "population": 30030,
+        "density": 173.83,
+        "malaria": 96
+      },
+      {
+        "id": "18.09.06",
+        "population": 16050,
+        "density": 169.57
+      },
+      {
+        "id": "18.09.07",
+        "population": 39200,
+        "density": 445.29
+      },
+      {
+        "id": "18.09.08",
+        "population": 15830,
+        "density": 201.99,
+        "malaria": 67
+      },
+      {
+        "id": "18.09.09",
+        "population": 32070,
+        "density": 515.51
+      },
+      {
+        "id": "18.09.10",
+        "population": 40680,
+        "density": 342.54,
+        "malaria": 461
+      },
+      {
+        "id": "18.09.11",
+        "population": 35860,
+        "density": 370.03
+      }
+    ]
+  },
+  {
+    "year": 2024,
+    "source": "RKPD Pesawaran 2026 (penduduk dan kepadatan 2024); kasus dan CTPS: CSV kelompok.",
+    "rows": [
+      {
+        "id": "18.09.01",
+        "population": 109696,
+        "density": 748.73
+      },
+      {
+        "id": "18.09.02",
+        "population": 75283,
+        "density": 501.72
+      },
+      {
+        "id": "18.09.03",
+        "population": 60940,
+        "density": 429.46
+      },
+      {
+        "id": "18.09.04",
+        "population": 39400,
+        "density": 307.81
+      },
+      {
+        "id": "18.09.05",
+        "population": 29701,
+        "density": 171.9
+      },
+      {
+        "id": "18.09.06",
+        "population": 15767,
+        "density": 166.55
+      },
+      {
+        "id": "18.09.07",
+        "population": 39674,
+        "density": 450.64
+      },
+      {
+        "id": "18.09.08",
+        "population": 15907,
+        "density": 203.02
+      },
+      {
+        "id": "18.09.09",
+        "population": 32082,
+        "density": 515.79
+      },
+      {
+        "id": "18.09.10",
+        "population": 39187,
+        "density": 329.94
+      },
+      {
+        "id": "18.09.11",
+        "population": 36546,
+        "density": 377.07
+      }
+    ]
+  }
+]

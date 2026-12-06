@@ -1,0 +1,28 @@
+export default {
+  async fetch(request, env) {
+    const path = new URL(request.url).pathname;
+    if (path.startsWith('/api/')) {
+      try {
+        return await serveAPI(request, env.DB);
+      } catch (e) {
+        console.error(e.message);
+        return Response.json({ error: 'Penyimpanan belum tersedia.' }, { status: 503 });
+      }
+    }
+    const name = path === '/' ? '/index.html' : path;
+    if (!Object.hasOwn(assets, name)) {
+      return new Response('Tidak ditemukan', { status: 404 });
+    }
+    const type = name.endsWith('.js')
+      ? 'application/javascript'
+      : name.endsWith('.css')
+        ? 'text/css'
+        : 'text/html';
+    return new Response(assets[name], {
+      headers: {
+        'Content-Type': type + '; charset=utf-8',
+        'X-Content-Type-Options': 'nosniff'
+      }
+    });
+  }
+};
