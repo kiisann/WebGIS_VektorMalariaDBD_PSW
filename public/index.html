@@ -198,6 +198,16 @@
             <p>Batas kecamatan berasal dari kecamatan_analisis_final_v2.gpkg, UTM 48S, dikonversi ke WGS84 untuk Leaflet. P4 memakai luas permukiman dalam buffer 500 m (luas_papar_ha). Persentase zona P2 merupakan estimasi tersendiri dari geometri web termasuk 26 tambak digitasi.</p>
             <p>Untuk 2021–2025, P4 membaca skor_2021 hingga skor_2025 dari arsip. Kelas 2025 mengikuti kelas_prioritas. Perubahan historis konsisten dengan hujan yang berubah dan indikator lain mengacu ke 2025. Dasbor kasus dan P6 mengikuti data masing-masing tahun.</p>
             <p>Mengubah parameter periode mengaktifkan perhitungan ulang. Jika hanya hujan berubah dari arsip, indikator lain tetap mengacu ke 2025. Mengembalikan seluruh nilai awal mengaktifkan skor arsip kembali.</p>
+            <h2>Sumber data</h2>
+            <ul class="sources">
+              <li><b>Batas administrasi &amp; skor arsip:</b> GeoPackage Kelompok IK-11 (<code>kecamatan_analisis_final_v2.gpkg</code>, UTM 48S ke WGS84), memuat batas 11 kecamatan, <code>luas_papar_ha</code>, rata-rata hujan, <code>skor_2021</code>–<code>skor_2025</code>, dan <code>kelas_prioritas</code>.</li>
+              <li><b>Permukiman &amp; habitat vektor:</b> Peta RBI 1:50.000 (permukiman, tambak, empang, rawa, sungai) dan digitasi mandiri Kelompok IK-11 (26 poligon tambak telantar di Teluk Pandan).</li>
+              <li><b>Curah hujan tahunan:</b> Raster CHIRPS v3.0 tahunan (ProjectUAP), dirata-ratakan berbobot luas piksel per kecamatan (2021–2025).</li>
+              <li><b>Penduduk &amp; kepadatan:</b> RKPD Pesawaran 2026 / Rencana SPAM (2021, 2024), BPS melalui penelitian Unila Tabel 13 (2022), Statistik Daerah Kabupaten Pesawaran 2024 Tabel 3.2 (2023), serta CSV kelompok <code>data_bps_pesawaran_11kecamatan_2024_2025.csv</code> (2025).</li>
+              <li><b>Kasus DBD &amp; malaria:</b> Dinkes melalui penelitian Unila Tabel 1 untuk DBD 2021; rekap Kelompok IK-11 (2022–2025) berbasis data BPS dan Dinkes untuk seluruh 11 kecamatan.</li>
+              <li><b>CTPS / PHBS:</b> CSV Kelompok IK-11 (tingkat kecamatan 2024–2025). Konteks kabupaten: <a href="https://bappeda.lampungprov.go.id/berkas/PERUBAHANRPJMDPerda.pdf" target="_blank" rel="noopener">Bappeda Lampung (2021)</a>, <a href="https://opendata.lampungprov.go.id/index.php/dataset/sanitasi-total-berbasis-masyarakat-dan-rumah-sehat-kabupatenkota-seprovinsi-lampung-tahun-2022" target="_blank" rel="noopener">Open Data STBM Lampung (2022)</a>, dan <a href="https://dinkes.lampungprov.go.id/download/profil-kesehatan-tahun-2023/" target="_blank" rel="noopener">Profil Kesehatan Lampung 2023</a> (Tabel 81).</li>
+              <li><b>Peta dasar (basemap):</b> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, Esri (World Imagery &amp; World Street Map), <a href="https://opentopomap.org" target="_blank" rel="noopener">OpenTopoMap</a>, dan CARTO.</li>
+            </ul>
           </article>
           <article class="panel">
             <h2>Skor prioritas 0–100</h2>

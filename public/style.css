@@ -412,6 +412,28 @@ input[type=range] {
   margin-top: 24px;
 }
 
+.sources {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  color: var(--muted);
+  line-height: 1.55;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sources b {
+  color: var(--ink);
+}
+
+.sources code {
+  font-size: 0.9em;
+  background: #edf3ef;
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: var(--deep);
+}
+
 .record {
   display: flex;
   align-items: center;
