@@ -197,8 +197,12 @@ export function exportMap(print) {
   const uri = image.toDataURL('image/png');
   if (print) {
     const preview = get('printImage');
-    preview.onload = () => window.print();
-    preview.src = uri;
+    if (preview.src === uri && preview.complete) {
+      window.print();
+    } else {
+      preview.onload = () => window.print();
+      preview.src = uri;
+    }
   } else {
     const link = document.createElement('a');
     link.href = uri;

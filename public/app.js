@@ -86,11 +86,28 @@ const basemaps = {
 basemaps.OpenStreetMap.addTo(map);
 L.control.layers(basemaps, null, { position: 'topright', collapsed: true }).addTo(map);
 const overlay = L.layerGroup().addTo(map);
+let styledLayers = [];
+
+function applyOpacity() {
+  const op = Number($('opacity').value);
+  for (const item of styledLayers) {
+    item.layer.setStyle({ fillOpacity: item.base * op });
+  }
+}
 
 async function api(path, options) {
   const res = await fetch('/api/' + path, options);
-  const body = await res.json();
-  if (!res.ok) throw Error(body.error || 'Gagal memuat data.');
+  const text = await res.text();
+  let body = null;
+  if (text) {
+    try {
+      body = JSON.parse(text);
+    } catch {
+      body = null;
+    }
+  }
+  if (!res.ok) throw Error(body?.error || 'Gagal memuat data (kode ' + res.status + ').');
+  if (body === null) throw Error('Respons server tidak valid.');
   return body;
 }
 
@@ -101,6 +118,7 @@ const focus = () => map.fitBounds(L.geoJSON(state.geo.districts).getBounds(), { 
 
 function view(key) {
   stopPlayback();
+  setStatus('');
   if (key === 'summary') drawDashboard();
   if (key === 'compare') renderComparison();
   for (const k of ['summary', 'explore', 'compare', 'manage', 'method']) {
@@ -206,7 +224,7 @@ $('pondzoom').onclick = () => {
 const bands = ['0–500 m', '>500–1.000 m', '>1.000 m'];
 const shades = ['#e48b4a', '#f6cf75', '#b4d8c6'];
 for (const id of ['buffers', 'disease', 'measure']) $(id).onchange = render;
-$('opacity').oninput = render;
+$('opacity').oninput = applyOpacity;
 
 function caseValue(row) {
   if (!row) return null;
@@ -403,13 +421,16 @@ function render() {
   }
 
   overlay.clearLayers();
+  styledLayers = [];
+  const op = Number($('opacity').value);
+  const zoneBaseOpacity = m === 3 ? 1 : m < 2 ? 0.5 : 0.86;
   const zones = L.geoJSON(state.geo.districts, {
     style: f => ({
       color: '#567269',
       weight: 1.2,
       dashArray: m === 3 && rows.find(x => x.id === f.properties.id)?.sensitivity ? '5 4' : null,
       fillColor: fill(rows.find(x => x.id === f.properties.id)),
-      fillOpacity: (m === 3 ? 1 : m < 2 ? 0.5 : 0.86) * Number($('opacity').value)
+      fillOpacity: zoneBaseOpacity * op
     }),
     onEachFeature: (f, l) => {
       const id = f.properties.id;
@@ -431,16 +452,19 @@ function render() {
       });
     }
   }).addTo(overlay);
+  styledLayers.push({ layer: zones, base: zoneBaseOpacity });
 
   if (buffers) {
-    L.geoJSON(state.geo.rings, {
+    const ringLayer = L.geoJSON(state.geo.rings, {
       interactive: false,
-      style: f => ({ stroke: false, fillOpacity: 0.64, fillColor: shades[f.properties.band] })
+      style: f => ({ stroke: false, fillOpacity: 0.64 * op, fillColor: shades[f.properties.band] })
     }).addTo(overlay);
-    L.geoJSON(state.geo.housing, {
+    styledLayers.push({ layer: ringLayer, base: 0.64 });
+    const bufferHousing = L.geoJSON(state.geo.housing, {
       interactive: false,
-      style: { color: '#604f44', weight: 0.4, fillOpacity: 0.7 }
+      style: { color: '#604f44', weight: 0.4, fillOpacity: 0.7 * op }
     }).addTo(overlay);
+    styledLayers.push({ layer: bufferHousing, base: 0.7 });
   }
 
   if (m === 5) {
@@ -450,12 +474,12 @@ function render() {
       const value = caseValue(row);
       if (value === null) continue;
       const radius = value === 0 ? 3 : Math.max(3, 26 * Math.sqrt(value / maximum));
-      L.circleMarker(f.properties.anchor, {
+      const marker = L.circleMarker(f.properties.anchor, {
         radius,
         color: '#692455',
         weight: 1.5,
         fillColor: value ? '#bd477c' : 'white',
-        fillOpacity: 0.78
+        fillOpacity: 0.78 * op
       })
         .bindTooltip(escapeHtml(name(id) + ' · ' + caseLabel(row)))
         .on('click', () => {
@@ -463,20 +487,22 @@ function render() {
           render();
         })
         .addTo(overlay);
+      styledLayers.push({ layer: marker, base: 0.78 });
     }
   }
 
   $('pondtools').hidden = m !== 1;
   if (m < 2) {
-    L.geoJSON(m === 0 ? state.geo.housing : state.geo.habitat, {
+    const baseOverlay = L.geoJSON(m === 0 ? state.geo.housing : state.geo.habitat, {
       filter: f => m === 0 || !isPond(f),
       interactive: false,
       style: f => ({
         color: m === 0 ? '#896e49' : habitatColors[f.properties.type],
         weight: f.properties.type === 'Sungai' ? 1.1 : 0.55,
-        fillOpacity: 0.85
+        fillOpacity: 0.85 * op
       })
     }).addTo(overlay);
+    styledLayers.push({ layer: baseOverlay, base: 0.85 });
   }
 
   const current = districts().find(f => f.properties.id === state.id);
@@ -490,7 +516,7 @@ function render() {
   if (m === 1) {
     const ponds = L.geoJSON(state.geo.habitat, {
       filter: isPond,
-      style: { color: '#781145', weight: 3, fillColor: '#df4789', fillOpacity: 0.78 },
+      style: { color: '#781145', weight: 3, fillColor: '#df4789', fillOpacity: 0.78 * op },
       onEachFeature: (f, l) => {
         const label = escapeHtml(f.properties.name || pondType);
         l.bindTooltip(label);
@@ -501,6 +527,7 @@ function render() {
         );
       }
     }).addTo(overlay);
+    styledLayers.push({ layer: ponds, base: 0.78 });
     $('pondzoom').textContent = 'Lihat ' + ponds.getLayers().length + ' tambak';
   }
 
@@ -538,17 +565,22 @@ function render() {
               ])
             : !cuts.length
               ? [['Data belum lengkap', '#c5cfcb']]
-              : [
-                  ...colors.map((c, i) => [
-                    i === 0
-                      ? '≤ ' + number(cuts[0])
-                      : i === 4
-                        ? '> ' + number(cuts[3])
-                        : '> ' + number(cuts[i - 1]) + ' – ' + number(cuts[i]),
-                    c
-                  ]),
-                  ['Tanpa data', '#c5cfcb']
-                ];
+              : cuts[0] === cuts[3]
+                ? [
+                    ['Nilai seragam · ' + number(cuts[0]), colors[0]],
+                    ['Tanpa data', '#c5cfcb']
+                  ]
+                : [
+                    ...colors.map((c, i) => [
+                      i === 0
+                        ? '≤ ' + number(cuts[0])
+                        : i === 4
+                          ? '> ' + number(cuts[3])
+                          : '> ' + number(cuts[i - 1]) + ' – ' + number(cuts[i]),
+                      c
+                    ]),
+                    ['Tanpa data', '#c5cfcb']
+                  ];
 
   if (m === 3 && rows.some(x => x.sensitivity)) {
     if (rows.some(x => x.sensitivity && !x.sensitivity.stable)) {
@@ -928,13 +960,24 @@ function chart() {
   const max = Math.max(...valid);
   const points = values.map((v, i) =>
     Number.isFinite(v)
-      ? [12 + (i * 236) / Math.max(1, values.length - 1), 58 - ((v - min) * 44) / (max - min || 1)]
+      ? [
+          values.length === 1 ? 130 : 12 + (i * 236) / (values.length - 1),
+          58 - ((v - min) * 44) / (max - min || 1)
+        ]
       : null
   );
   let line = '';
   points.forEach((p, i) => {
     if (p) line += (i && points[i - 1] ? 'L' : 'M') + p.join(' ');
   });
+  const xLabels =
+    state.periods.length === 1
+      ? '<text x="130" y="77" text-anchor="middle" font-size="11">' + state.periods[0].year + '</text>'
+      : '<text x="12" y="77" font-size="11">' +
+        state.periods[0].year +
+        '</text><text x="248" y="77" text-anchor="end" font-size="11">' +
+        state.periods.at(-1).year +
+        '</text>';
   $('chart').innerHTML =
     '<svg viewBox="0 0 260 80" role="img" aria-label="Tren curah hujan ' +
     escapeHtml(name(state.id)) +
@@ -958,11 +1001,8 @@ function chart() {
           : ''
       )
       .join('') +
-    '<text x="12" y="77" font-size="11">' +
-    state.periods[0].year +
-    '</text><text x="248" y="77" text-anchor="end" font-size="11">' +
-    state.periods.at(-1).year +
-    '</text></svg>';
+    xLabels +
+    '</svg>';
 }
 
 function records() {
@@ -999,8 +1039,20 @@ async function refresh(year) {
   render();
 }
 
+function setStatus(message, ok = false) {
+  const el = $('status');
+  el.textContent = message;
+  el.classList.toggle('ok', ok);
+}
+
+function setFormMessage(message, ok = false) {
+  const el = $('formerror');
+  el.textContent = message;
+  el.classList.toggle('ok', ok);
+}
+
 function notify(error) {
-  $('status').textContent = error.message || String(error);
+  setStatus(error.message || String(error), false);
 }
 
 $('records').onclick = async e => {
@@ -1018,7 +1070,7 @@ $('records').onclick = async e => {
       headers: { 'If-Match': String(p.revision) }
     });
     await refresh(state.year);
-    $('status').textContent = 'Periode dihapus.';
+    setStatus('Periode dihapus.', true);
   } catch (err) {
     notify(err);
   }
@@ -1049,7 +1101,9 @@ function grid(rows) {
               k =>
                 '<td><input aria-label="' +
                 escapeHtml(name(r.id) + ' ' + fields[k]) +
-                '" type="number" min="0" step="' +
+                '" type="number" min="' +
+                (k === 'population' ? '1' : '0') +
+                '" step="' +
                 (['dbd', 'malaria', 'population'].includes(k) ? '1' : 'any') +
                 '" ' +
                 (k === 'phbs' ? 'max="100"' : '') +
@@ -1073,7 +1127,7 @@ function openEditor(p) {
   $('inputyear').disabled = !!p;
   $('source').value = p?.source || '';
   $('kind').value = p?.simulation ? 'simulasi' : 'observasi';
-  $('formerror').textContent = '';
+  setFormMessage('');
   $('example').hidden = !!p;
   $('csv').value = '';
   grid(
@@ -1140,16 +1194,22 @@ $('csv').onchange = async e => {
   try {
     const file = e.target.files[0];
     if (!file) return;
-    const lines = (await file.text()).replace(/^\uFEFF/, '').trim().split(/\r?\n/);
+    const lines = (await file.text())
+      .replace(/^\uFEFF/, '')
+      .trim()
+      .split(/\r?\n/)
+      .filter(l => l.trim());
+    if (!lines.length) throw Error('Berkas CSV kosong.');
+    const unquote = s => s.trim().replace(/^"(.*)"$/, '$1').replaceAll('""', '"').trim();
     const sep = lines[0].includes(';') ? ';' : ',';
-    const header = lines.shift().split(sep).map(x => x.trim());
+    const header = lines.shift().split(sep).map(unquote);
     const keys = ['id', ...Object.keys(fields)];
     if (keys.some(k => !header.includes(k))) throw Error('Kolom CSV harus mengikuti templat.');
     const data = lines.map(line => {
       const cells = line.split(sep);
       return Object.fromEntries(
         keys.map(k => {
-          const v = (cells[header.indexOf(k)] || '').trim();
+          const v = unquote(cells[header.indexOf(k)] || '');
           return [k, k === 'id' ? v : v === '' ? null : Number(v.replace(',', '.'))];
         })
       );
@@ -1162,9 +1222,11 @@ $('csv').onchange = async e => {
       throw Error('Periksa 11 kode kecamatan dan format angka.');
     }
     grid(data);
-    $('formerror').textContent = 'CSV dimuat. Isi sumber lalu simpan.';
+    setFormMessage('CSV dimuat. Isi sumber lalu simpan.', true);
   } catch (err) {
-    $('formerror').textContent = err.message;
+    setFormMessage(err.message, false);
+  } finally {
+    e.target.value = '';
   }
 };
 
@@ -1178,7 +1240,7 @@ $('form').onsubmit = async e => {
     rows: readGrid()
   };
   const submit = e.submitter;
-  submit.disabled = true;
+  if (submit) submit.disabled = true;
   try {
     await api('periods' + (existing ? '/' + existing.year : ''), {
       method: existing ? 'PUT' : 'POST',
@@ -1191,11 +1253,11 @@ $('form').onsubmit = async e => {
     await refresh(p.year);
     $('editor').close();
     view('explore');
-    $('status').textContent = 'Periode ' + p.year + ' tersimpan. Peta dan grafik telah diperbarui.';
+    setStatus('Periode ' + p.year + ' tersimpan. Peta dan grafik telah diperbarui.', true);
   } catch (err) {
-    $('formerror').textContent = err.message;
+    setFormMessage(err.message, false);
   } finally {
-    submit.disabled = false;
+    if (submit) submit.disabled = false;
   }
 };
 

@@ -525,6 +525,11 @@ td input {
   color: #8b392f;
 }
 
+#formerror.ok,
+#status.ok {
+  color: var(--green);
+}
+
 #status:not(:empty) {
   padding: 12px 0;
 }
@@ -823,6 +828,11 @@ td input {
 
 .leaflet-control-layers-base label {
   font-size: 13px;
+}
+
+.leaflet-control-layers-list {
+  max-height: 220px;
+  overflow-y: auto;
 }
 
 #totals strong {
