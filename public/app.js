@@ -55,10 +55,36 @@ const map = L.map('map', {
 });
 L.control.zoom({ position: 'topright' }).addTo(map);
 L.control.scale({ imperial: false, position: 'bottomleft' }).addTo(map);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png', {
-  maxZoom: 18,
-  attribution: '© OpenStreetMap · © CARTO'
-}).addTo(map);
+const osm = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
+const basemaps = {
+  OpenStreetMap: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: osm
+  }),
+  'Citra satelit (Esri)': L.tileLayer(
+    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    { maxZoom: 19, attribution: 'Tiles © Esri · Maxar, Earthstar Geographics' }
+  ),
+  'Topografi (OpenTopoMap)': L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+    maxZoom: 17,
+    attribution: osm + ' · © <a href="https://opentopomap.org" target="_blank" rel="noopener">OpenTopoMap</a> (CC-BY-SA)'
+  }),
+  'Jalan (Esri)': L.tileLayer(
+    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+    { maxZoom: 19, attribution: 'Tiles © Esri' }
+  ),
+  'Terang (CARTO)': L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: osm + ' · © CARTO'
+  }),
+  'Gelap (CARTO)': L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: osm + ' · © CARTO'
+  }),
+  'Tanpa peta dasar': L.layerGroup()
+};
+basemaps.OpenStreetMap.addTo(map);
+L.control.layers(basemaps, null, { position: 'topright', collapsed: true }).addTo(map);
 const overlay = L.layerGroup().addTo(map);
 
 async function api(path, options) {
@@ -180,6 +206,7 @@ $('pondzoom').onclick = () => {
 const bands = ['0–500 m', '>500–1.000 m', '>1.000 m'];
 const shades = ['#e48b4a', '#f6cf75', '#b4d8c6'];
 for (const id of ['buffers', 'disease', 'measure']) $(id).onchange = render;
+$('opacity').oninput = render;
 
 function caseValue(row) {
   if (!row) return null;
@@ -382,7 +409,7 @@ function render() {
       weight: 1.2,
       dashArray: m === 3 && rows.find(x => x.id === f.properties.id)?.sensitivity ? '5 4' : null,
       fillColor: fill(rows.find(x => x.id === f.properties.id)),
-      fillOpacity: m === 3 ? 1 : m < 2 ? 0.5 : 0.86
+      fillOpacity: (m === 3 ? 1 : m < 2 ? 0.5 : 0.86) * Number($('opacity').value)
     }),
     onEachFeature: (f, l) => {
       const id = f.properties.id;

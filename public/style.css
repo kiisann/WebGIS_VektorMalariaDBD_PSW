@@ -808,6 +808,23 @@ td input {
   margin: 4px 0;
 }
 
+.actions .opacity {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+  margin-right: 6px;
+}
+
+.actions .opacity input {
+  width: 110px;
+}
+
+.leaflet-control-layers-base label {
+  font-size: 13px;
+}
+
 #totals strong {
   display: block;
   font-size: clamp(24px, 4vw, 42px);
