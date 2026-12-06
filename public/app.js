@@ -151,7 +151,7 @@ for (const id of ['png', 'pdf']) {
         try {
           exportMap(id === 'pdf');
         } catch (error) {
-          alert(error.message);
+          notify(error);
         }
       })
     );
@@ -1039,16 +1039,32 @@ async function refresh(year) {
   render();
 }
 
+let statusTimer = null;
 function setStatus(message, ok = false) {
+  clearTimeout(statusTimer);
   const el = $('status');
   el.textContent = message;
   el.classList.toggle('ok', ok);
+  if (message) {
+    statusTimer = setTimeout(() => {
+      el.textContent = '';
+      el.classList.remove('ok');
+    }, 5000);
+  }
 }
 
+let formMessageTimer = null;
 function setFormMessage(message, ok = false) {
+  clearTimeout(formMessageTimer);
   const el = $('formerror');
   el.textContent = message;
   el.classList.toggle('ok', ok);
+  if (message) {
+    formMessageTimer = setTimeout(() => {
+      el.textContent = '';
+      el.classList.remove('ok');
+    }, 5000);
+  }
 }
 
 function notify(error) {
