@@ -39,6 +39,4 @@ const code =
   read('src/worker.txt');
 
 fs.mkdirSync('dist/server', { recursive: true });
-fs.mkdirSync('dist/.openai', { recursive: true });
 fs.writeFileSync('dist/server/index.js', code);
-fs.copyFileSync('.openai/hosting.json', 'dist/.openai/hosting.json');
